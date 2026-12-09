@@ -1,6 +1,6 @@
 import { defineProject } from "vitest/config";
 
-// Resolve workspace packages (@rac/*) to their TypeScript sources, so tests
+// Resolve workspace packages (@keeyl/*) to their TypeScript sources, so tests
 // never depend on a prior build.
 const conditions = ["source"];
 

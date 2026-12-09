@@ -110,7 +110,7 @@ PostgreSQL 集群
 
 ```
 packages/
-  core/          # 控制面：账号与登录、租户管理、插件管理、网关、Host 编排、rac-admin 服务器命令
+  core/          # 控制面：账号与登录、租户管理、插件管理、网关、Host 编排、keeyl-admin 服务器命令
   plugin-host/   # 数据面：在组织的隔离环境里运行插件
   shell/         # 前端外壳（Web 应用）：多列工作区、组织切换、视图加载、ctx.native / ctx.fetch 的 Web 实现
   plugin-api/    # definePlugin、ctx 的类型定义（插件作者唯一必需的依赖）
@@ -126,4 +126,4 @@ plugins/
   example-slack/ # 示例数据源插件
 ```
 
-npm 包的 scope、CLI 的命令名等暂未最终确定，文档中暂用 `@rac/` 和 `rac`。
+npm 包的 scope 是 `@keeyl/`，命令行工具是 `keeyl`（开发者用）和 `keeyl-admin`（服务器上的管理命令）。见 [0020](decisions/0020-product-name-keeyl.md)。

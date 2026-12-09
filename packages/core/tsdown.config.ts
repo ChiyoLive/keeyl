@@ -8,5 +8,5 @@ export default defineConfig({
   fixedExtension: false,
   // Workspace packages are bundled in, so the production image only needs
   // the npm dependencies listed in this package.json.
-  deps: { alwaysBundle: [/^@rac\//] },
+  deps: { alwaysBundle: [/^@keeyl\//] },
 });

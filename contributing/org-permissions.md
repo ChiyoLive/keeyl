@@ -80,12 +80,12 @@ owner 是一个特殊身份，不是一项权限：
 
 ```jsonc
 "permissions": [
-  { "id": "rac.chat-hub.channels.create", "title": "创建频道" }
+  { "id": "keeyl.chat-hub.channels.create", "title": "创建频道" }
 ]
 ```
 
 - 分配权限的界面会把插件的权限和 Core 的权限一起列出来。
-- 插件用 `ctx.members.can(userId, "rac.chat-hub.channels.create")` 查询。
+- 插件用 `ctx.members.can(userId, "keeyl.chat-hub.channels.create")` 查询。
 - 按照 [信任模型](trust-model.md)，**插件的权限由插件自己检查**，Core 只负责存储和查询。Core 自己的权限由 Core 强制检查。
 - 插件卸载后，它声明的权限和相关授权一并删除。
 

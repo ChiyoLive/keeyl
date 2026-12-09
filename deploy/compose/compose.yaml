@@ -1,20 +1,20 @@
 # Base stack, shared by production and development.
 # Production: docker compose -f compose.yaml up -d   (with a .env next to this file)
 # Development: see compose.dev.yaml and CONTRIBUTING.md.
-name: rac
+name: keeyl
 
 services:
   postgres:
     image: postgres:19
     environment:
-      POSTGRES_USER: rac
+      POSTGRES_USER: keeyl
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
       POSTGRES_DB: control
     volumes:
       - pgdata:/var/lib/postgresql
       - ./postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U rac -d control"]
+      test: ["CMD-SHELL", "pg_isready -U keeyl -d control"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -36,7 +36,7 @@ services:
       target: core
     command: ["node", "dist/migrate.js"]
     environment:
-      DATABASE_URL: postgres://rac:${POSTGRES_PASSWORD}@postgres:5432/control
+      DATABASE_URL: postgres://keeyl:${POSTGRES_PASSWORD}@postgres:5432/control
     depends_on:
       postgres:
         condition: service_healthy
@@ -48,7 +48,7 @@ services:
       target: core
     environment:
       PORT: "3000"
-      DATABASE_URL: postgres://rac:${POSTGRES_PASSWORD}@postgres:5432/control
+      DATABASE_URL: postgres://keeyl:${POSTGRES_PASSWORD}@postgres:5432/control
       LOG_LEVEL: ${LOG_LEVEL:-info}
     depends_on:
       postgres:

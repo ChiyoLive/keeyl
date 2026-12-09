@@ -1,7 +1,7 @@
 // Applies the control database migrations. Runs as its own step before core starts
 // (see contributing/infrastructure.md), never inside the server process.
 import { fileURLToPath } from "node:url";
-import { migrate } from "@rac/migrate";
+import { migrate } from "@keeyl/migrate";
 import pg from "pg";
 import { createLogger } from "./log.ts";
 

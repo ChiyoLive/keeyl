@@ -42,7 +42,7 @@
 - 操作者由 Core 在事务开始时通过 `SET LOCAL app.actor_id` 传入，格式为 `类型:编号`。
 - 应用角色对 history 表没有直接权限，也没有 TRUNCATE 权限。
 - 会话、令牌、任务队列等高频表不记录 history。
-- 彻底清理由 super user 在管理后台里直接执行 SQL，使用专门的 `rac_purge` 角色（不能连接 tenants 库，不能改动审计日志），每次执行前重新输入 TOTP，SQL 原文写入审计日志。以后再提供常用的清理函数。
+- 彻底清理由 super user 在管理后台里直接执行 SQL，使用专门的 `keeyl_purge` 角色（不能连接 tenants 库，不能改动审计日志），每次执行前重新输入 TOTP，SQL 原文写入审计日志。以后再提供常用的清理函数。
 
 详见 [数据库约定](../database-conventions.md)。
 

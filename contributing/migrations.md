@@ -31,7 +31,7 @@ migrations/
 - 少数不能放在事务里的语句（例如 `CREATE INDEX CONCURRENTLY`），在文件开头加一行标记，单独执行：
 
   ```sql
-  -- rac:no-transaction
+  -- keeyl:no-transaction
   CREATE INDEX CONCURRENTLY ...;
   ```
 
@@ -46,7 +46,7 @@ migrations/
 
   ```sql
   CREATE TABLE users (...);
-  SELECT rac_enable_history('users', ARRAY['password_hash']);
+  SELECT keeyl_enable_history('users', ARRAY['password_hash']);
   --                                  ↑ 需要脱敏的列
   ```
 

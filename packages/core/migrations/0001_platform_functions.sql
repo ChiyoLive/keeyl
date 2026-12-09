@@ -79,8 +79,8 @@ $$;
 -- Turns on history for a table: creates <table>_history with its indexes,
 -- attaches the history trigger and forbids TRUNCATE. Call it in the same
 -- migration that creates the table:
---   SELECT rac_enable_history('users', ARRAY['password_hash']);
-CREATE FUNCTION rac_enable_history(target regclass, redacted text[] DEFAULT '{}')
+--   SELECT keeyl_enable_history('users', ARRAY['password_hash']);
+CREATE FUNCTION keeyl_enable_history(target regclass, redacted text[] DEFAULT '{}')
 RETURNS void
 LANGUAGE plpgsql AS $$
 DECLARE

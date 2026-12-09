@@ -1,6 +1,6 @@
 # 参与贡献
 
-感谢你对 run-a-company 的关注！
+感谢你对 Keeyl（行舟）的关注！
 
 本文件是**面向开发者**的入口。面向使用者的说明请看 [README.md](README.md)。
 
@@ -56,7 +56,7 @@ pnpm dev       # 用 Docker Compose 启动 postgres、rustfs、core
 |---|---|
 | http://localhost:3000/healthz | core 的存活检查 |
 | http://localhost:3000/readyz | core 的就绪检查（会检查数据库） |
-| `postgres://rac:rac-dev@localhost:5432/control` | control 库（还有一个 `tenants` 库） |
+| `postgres://keeyl:keeyl-dev@localhost:5432/control` | control 库（还有一个 `tenants` 库） |
 | http://localhost:9001 | RustFS 控制台（账号密码见 `deploy/compose/dev.env`） |
 
 - core 在容器里运行源码，修改代码后自动重启；每次启动前会先执行 control 库的迁移。
@@ -77,12 +77,12 @@ pnpm build       # 构建所有包
 
 ```bash
 # bash
-TEST_DATABASE_URL=postgres://rac:rac-dev@localhost:5432/control pnpm test
+TEST_DATABASE_URL=postgres://keeyl:keeyl-dev@localhost:5432/control pnpm test
 ```
 
 ```powershell
 # PowerShell
-$env:TEST_DATABASE_URL = "postgres://rac:rac-dev@localhost:5432/control"; pnpm test
+$env:TEST_DATABASE_URL = "postgres://keeyl:keeyl-dev@localhost:5432/control"; pnpm test
 ```
 
 测试会在临时 schema 里运行，结束后删除，不影响开发数据。
@@ -101,6 +101,16 @@ Dockerfile           core 的开发镜像（dev）和生产镜像（core）
 ```
 
 其他包（Plugin Host、Shell、插件 API 等）会随着路线图逐步加入，规划见 [整体架构](contributing/architecture.md#仓库结构计划)。
+
+## 不要提交任何密钥
+
+仓库是**公开**的，提交的内容会被任何人看到，也可能被各种服务抓取和缓存，事后删除也收不回来。
+
+- **不要提交**真实的密码、API key、token、私钥、证书，也不要提交生产环境的 `.env`。`.gitignore` 已经排除了 `.env` 和 `.env.*`。
+- `deploy/compose/dev.env` 是**例外**：里面只有开发用的占位值，可以公开，绝不能用于生产。
+- 测试里需要密钥时，使用明显是假的值（例如 `test-secret`）。
+- 万一不小心提交了真实的密钥，**立刻作废并更换这个密钥**。只从提交历史里删掉是不够的。
+- 仓库开启了 GitHub 的 Secret scanning 推送保护，推送的内容里检测到密钥时会被拒绝。不要绕过它。
 
 ## 许可证与提交签名
 

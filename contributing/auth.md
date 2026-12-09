@@ -83,11 +83,11 @@ user_identities  (user_id, provider, subject, password_hash, ...)
 - **网页上没有任何地方能创建 super user**。只有能登录服务器的人，才能在服务器上执行命令来创建：
 
   ```bash
-  docker compose exec core rac-admin create-superuser --email you@example.com
+  docker compose exec core keeyl-admin create-superuser --email you@example.com
   ```
 
   这条命令直接写入控制面数据库，并负责正确地对密码做哈希。不建议手写 SQL 插入，因为手写 SQL 很难正确地完成密码哈希。
-- super user 忘记密码或丢失二次验证设备时，同样在服务器上处理：`rac-admin reset-password`、`rac-admin reset-totp`。
+- super user 忘记密码或丢失二次验证设备时，同样在服务器上处理：`keeyl-admin reset-password`、`keeyl-admin reset-totp`。
 - 可以有多个 super user。
 
 ### admin
@@ -130,7 +130,7 @@ user_identities  (user_id, provider, subject, password_hash, ...)
 
 ### 审计日志
 
-内部账号的**每一次操作**都记录到审计日志中：谁、什么时间、对谁、做了什么。审计日志只能追加，不能修改或删除，在服务器上执行的 `rac-admin` 命令也要记录。
+内部账号的**每一次操作**都记录到审计日志中：谁、什么时间、对谁、做了什么。审计日志只能追加，不能修改或删除，在服务器上执行的 `keeyl-admin` 命令也要记录。
 
 审计日志记录的是"做了什么动作"。数据本身"变了什么"由 `control` 库每张表的 `_history` 表自动记录，两者可以通过事务编号和操作者关联起来，见 [数据库约定](database-conventions.md)。
 
@@ -144,7 +144,7 @@ user_identities  (user_id, provider, subject, password_hash, ...)
 
 `_history` 会永久保留被修改和删除的数据。需要彻底删除时（例如用户要求删除自己的全部数据），super user 在管理后台里**直接执行 SQL**：
 
-- 使用专门的数据库角色 `rac_purge`，而不是 Postgres 超级用户。它不能连接 `tenants` 库，也不能改动审计日志。
+- 使用专门的数据库角色 `keeyl_purge`，而不是 Postgres 超级用户。它不能连接 `tenants` 库，也不能改动审计日志。
 - 每次执行前要求重新输入 TOTP。
 - SQL 原文、执行人、时间、影响行数写入审计日志。
 - 以后再提供常用的清理函数，减少手写 SQL。

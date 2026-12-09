@@ -85,11 +85,11 @@ docker compose -f compose.yaml -f compose.dev.yaml up
 
 ### Windows 上的注意事项
 
-把仓库放在 Windows 的磁盘上再挂载进容器时，文件变化不会通知到容器里，热重载会失效或者很慢。请把仓库放在 **WSL2 的文件系统**里（例如 `~/repos/run-a-company`）开发；实在不行，只能改用轮询监听。
+把仓库放在 Windows 的磁盘上再挂载进容器时，文件变化不会通知到容器里，热重载会失效或者很慢。请把仓库放在 **WSL2 的文件系统**里（例如 `~/repos/keeyl`）开发；实在不行，只能改用轮询监听。
 
 ### `ProcessOrchestrator`（可选，以后再做）
 
-直接用子进程运行 Plugin Host，留给"只写插件、不想装 Docker"的场景（例如以后的 `rac dev` 命令），放在 M3 开发者体验阶段再做。日常开发不使用它。
+直接用子进程运行 Plugin Host，留给"只写插件、不想装 Docker"的场景（例如以后的 `keeyl dev` 命令），放在 M3 开发者体验阶段再做。日常开发不使用它。
 
 ## 部署流程
 

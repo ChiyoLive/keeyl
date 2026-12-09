@@ -10,8 +10,8 @@
 - **发布**：通过 CLI 和发布令牌发布，类似 `vsce publish`：
 
   ```bash
-  rac login <publisher>
-  rac publish
+  keeyl login <publisher>
+  keeyl publish
   ```
 
 - **插件包**：插件目录打包成 zip，并附带签名（见 [插件系统](plugin-system.md#插件包格式)）。

@@ -37,14 +37,14 @@ interface MigrationFile {
 }
 
 const FILE_PATTERN = /^(\d{4,})_[a-z0-9_-]+\.sql$/;
-const NO_TRANSACTION_MARKER = "-- rac:no-transaction";
+const NO_TRANSACTION_MARKER = "-- keeyl:no-transaction";
 
 /**
  * Apply every pending migration in `dir` to `schema`.
  *
  * Rules (see contributing/migrations.md):
  * - forward only, files run in name order;
- * - each file runs in its own transaction unless its first line is `-- rac:no-transaction`;
+ * - each file runs in its own transaction unless its first line is `-- keeyl:no-transaction`;
  * - files already applied must not change (checked by sha256);
  * - an advisory lock keyed by schema stops two processes migrating the same schema.
  */
@@ -53,7 +53,7 @@ export async function migrate(options: MigrateOptions): Promise<MigrateResult> {
   const log = options.log ?? (() => {});
   const files = await loadFiles(dir);
   const schemaIdent = quoteIdent(schema);
-  const lockKey = `rac:migrate:${schema}`;
+  const lockKey = `keeyl:migrate:${schema}`;
 
   await client.query("SELECT pg_advisory_lock(hashtextextended($1, 0))", [lockKey]);
   try {

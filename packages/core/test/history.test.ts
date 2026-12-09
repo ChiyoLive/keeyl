@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { migrate } from "@rac/migrate";
+import { migrate } from "@keeyl/migrate";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -28,7 +28,7 @@ describe.skipIf(!url)("control _history", () => {
       );
       CREATE TRIGGER set_updated_at BEFORE UPDATE ON accounts
         FOR EACH ROW EXECUTE FUNCTION set_updated_at();
-      SELECT rac_enable_history('accounts', ARRAY['password_hash']);
+      SELECT keeyl_enable_history('accounts', ARRAY['password_hash']);
     `);
   });
 
@@ -100,7 +100,7 @@ describe.skipIf(!url)("control _history", () => {
 
   it("rejects tables whose names end with _history", async () => {
     await client.query("CREATE TABLE bad_history (id int PRIMARY KEY)");
-    await expect(client.query("SELECT rac_enable_history('bad_history')")).rejects.toThrow(
+    await expect(client.query("SELECT keeyl_enable_history('bad_history')")).rejects.toThrow(
       /must not end with _history/,
     );
   });

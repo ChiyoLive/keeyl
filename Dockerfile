@@ -10,14 +10,14 @@ WORKDIR /app
 # node_modules (built for Windows/macOS) are never used inside Linux.
 FROM base AS dev
 ENV NODE_ENV=development
-CMD ["sh", "-c", "pnpm install --frozen-lockfile --store-dir /pnpm-store && pnpm --filter @rac/core migrate:dev && pnpm --filter @rac/core dev"]
+CMD ["sh", "-c", "pnpm install --frozen-lockfile --store-dir /pnpm-store && pnpm --filter @keeyl/core migrate:dev && pnpm --filter @keeyl/core dev"]
 
 # ---- build: compile core and collect its production dependencies -------------
 FROM base AS build
 COPY . .
 RUN pnpm install --frozen-lockfile
-RUN pnpm --filter "@rac/core..." build
-RUN pnpm --filter @rac/core deploy --prod /out
+RUN pnpm --filter "@keeyl/core..." build
+RUN pnpm --filter @keeyl/core deploy --prod /out
 
 # ---- core: production image ---------------------------------------------------
 FROM node:26-slim AS core

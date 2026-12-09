@@ -19,7 +19,7 @@ describe.skipIf(!url)("migrate", () => {
     await client.connect();
     schema = `test_migrate_${Date.now()}_${Math.floor(Math.random() * 1e6)}`;
     await client.query(`CREATE SCHEMA "${schema}"`);
-    dir = await mkdtemp(join(tmpdir(), "rac-migrate-"));
+    dir = await mkdtemp(join(tmpdir(), "keeyl-migrate-"));
   });
 
   afterEach(async () => {
@@ -76,7 +76,10 @@ describe.skipIf(!url)("migrate", () => {
 
   it("runs files marked no-transaction outside a transaction", async () => {
     await write("0001_t.sql", "CREATE TABLE t (id int);");
-    await write("0002_idx.sql", "-- rac:no-transaction\nCREATE INDEX CONCURRENTLY t_id ON t (id);");
+    await write(
+      "0002_idx.sql",
+      "-- keeyl:no-transaction\nCREATE INDEX CONCURRENTLY t_id ON t (id);",
+    );
 
     const result = await migrate({ client, dir, schema });
     expect(result.applied).toEqual(["0001_t.sql", "0002_idx.sql"]);

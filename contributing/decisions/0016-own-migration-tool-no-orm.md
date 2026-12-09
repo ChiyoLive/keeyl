@@ -30,7 +30,7 @@ Core 需要管理 control 库的表结构；插件需要在每个组织的 schem
 - 平台提供**自己的迁移工具**，Core 管理 control 库、插件管理自己的 schema 都用它。
 - 迁移**只能向前**；每个文件在一个事务里执行；记录校验和，执行过的文件不能修改；用 advisory lock 防止并发迁移。
 - 插件在 `manifest.json` 中声明 `migrations` 目录，由 Plugin Host 在激活和升级时执行。升级时迁移失败则回滚，继续使用旧版本。执行过新迁移后不能降级。
-- control 库的 `_history` 由 SQL 函数 `rac_enable_history(...)` 开启，迁移文件保持纯 SQL。
+- control 库的 `_history` 由 SQL 函数 `keeyl_enable_history(...)` 开启，迁移文件保持纯 SQL。
 
 详见 [数据库迁移](../migrations.md)。
 

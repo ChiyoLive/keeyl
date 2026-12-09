@@ -34,7 +34,7 @@ acme-slack/
   "frontend": "frontend/index.js",
 
   // 依赖的其他插件。核心会保证这些插件先激活
-  "dependencies": { "rac.chat-hub": "^1.0.0" },
+  "dependencies": { "keeyl.chat-hub": "^1.0.0" },
 
   // 什么时候激活，不写表示启动时激活
   "activationEvents": ["onView:chat.column"],
@@ -100,7 +100,7 @@ acme-slack/
 ## 后端：`activate(ctx)`
 
 ```ts
-import { definePlugin } from "@rac/plugin-api";
+import { definePlugin } from "@keeyl/plugin-api";
 
 export default definePlugin({
   async activate(ctx) {
@@ -160,7 +160,7 @@ await ctx.db.query("INSERT INTO messages VALUES ($1, $2, $3, $4, $5)", [/* ... *
 ```
 
 - **迁移**：表结构由迁移文件管理。插件在 `manifest.json` 中声明 `"migrations": "migrations/"`，Plugin Host 在激活和升级时自动执行，失败则回滚并继续使用旧版本。迁移记录保存在插件自己的 schema 里，插件之间互不影响。详见 [数据库迁移](migrations.md)。
-- **读取其他插件的数据**：同一组织的插件共用组织的数据库角色，可以直接查询其他插件的表。schema 名通过 `ctx.db.schemaOf("rac.chat-hub")` 获取，不要硬编码。不过更推荐通过对方导出的 API 来访问，表结构不属于插件的公开接口，随时可能变化。
+- **读取其他插件的数据**：同一组织的插件共用组织的数据库角色，可以直接查询其他插件的表。schema 名通过 `ctx.db.schemaOf("keeyl.chat-hub")` 获取，不要硬编码。不过更推荐通过对方导出的 API 来访问，表结构不属于插件的公开接口，随时可能变化。
 - **卸载**：插件卸载时，组织可以选择保留或删除它的 schema。
 - **配额**：平台会统计每个 schema 的磁盘用量，超出组织配额时限制写入。
 
@@ -171,7 +171,7 @@ await ctx.db.query("INSERT INTO messages VALUES ($1, $2, $3, $4, $5)", [/* ... *
 以聊天为例：
 
 ```ts
-// rac.chat-hub：定义接口，并汇总、展示数据
+// keeyl.chat-hub：定义接口，并汇总、展示数据
 export default definePlugin({
   activate(ctx) {
     const sources = new Map<string, ChatSource>();
@@ -188,11 +188,11 @@ export default definePlugin({
 
 ```ts
 // someone.slack：自己处理授权和同步，然后注册到 chat-hub
-import type { ChatHubApi } from "@rac/chat-hub-api";
+import type { ChatHubApi } from "@keeyl/chat-hub-api";
 
 export default definePlugin({
   async activate(ctx) {
-    const hub = await ctx.plugins.get<ChatHubApi>("rac.chat-hub");
+    const hub = await ctx.plugins.get<ChatHubApi>("keeyl.chat-hub");
     ctx.http.hook("GET", "/oauth/callback", handleOAuth);
     ctx.subscriptions.push(
       hub.registerSource({
@@ -206,7 +206,7 @@ export default definePlugin({
 });
 ```
 
-约定：**被依赖的插件把自己的 API 类型单独发布成一个类型包**（如 `@rac/chat-hub-api`），依赖它的插件只引用类型，运行时通过 `ctx.plugins.get` 拿到实际对象。
+约定：**被依赖的插件把自己的 API 类型单独发布成一个类型包**（如 `@keeyl/chat-hub-api`），依赖它的插件只引用类型，运行时通过 `ctx.plugins.get` 拿到实际对象。
 
 ## 前端：视图
 

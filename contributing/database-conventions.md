@@ -57,7 +57,7 @@ CREATE TRIGGER history
 - **脱敏**：参数里列出的列（例如 `password_hash`、`totp_secret`），在 `data` 里替换成 `"[redacted]"`，但仍然出现在 `changed_keys` 里，所以"什么时候改过密码"依然能查到。只有新增敏感列时才需要改这个参数。
 - 函数是 `SECURITY DEFINER`，由专门的角色拥有。应用角色对 history 表**没有任何直接权限**，只能通过触发器写入，因此应用代码改不了、也删不掉历史。
 
-建表时在同一个迁移文件里调用 `SELECT rac_enable_history('表名', ARRAY['敏感列']);`，由这个 SQL 函数创建 history 表、建好索引、挂上触发器（见 [数据库迁移](migrations.md)）。
+建表时在同一个迁移文件里调用 `SELECT keeyl_enable_history('表名', ARRAY['敏感列']);`，由这个 SQL 函数创建 history 表、建好索引、挂上触发器（见 [数据库迁移](migrations.md)）。
 
 ### 操作者 `changed_by`
 
@@ -73,7 +73,7 @@ SET LOCAL app.actor_id = 'staff:42';
 |---|---|
 | `user:<id>` | 用户的操作 |
 | `staff:<id>` | 内部账号的操作 |
-| `cli:rac-admin` | 在服务器上执行的 `rac-admin` 命令 |
+| `cli:keeyl-admin` | 在服务器上执行的 `keeyl-admin` 命令 |
 | `system:<任务名>` | 后台任务 |
 | 空 | 有人绕过应用直接操作了数据库，值得注意 |
 
@@ -129,7 +129,7 @@ SELECT * FROM jsonb_populate_record(null::orgs, (SELECT data FROM orgs_history W
 
 history 会永久保留数据。需要彻底删除时（例如用户要求删除自己的全部数据，或者设定保留期限），由 **super user 在管理后台里直接执行 SQL**：
 
-- 使用专门的数据库角色 `rac_purge`，不使用 Postgres 超级用户：
+- 使用专门的数据库角色 `keeyl_purge`，不使用 Postgres 超级用户：
   - 对所有 history 表有完全权限，对 `control` 库的其他表可以读写；
   - **不能连接 `tenants` 库**，所以不会打破"内部账号看不到组织业务数据"的承诺；
   - **不能改动审计日志**，执行清理的人无法抹掉自己的记录。
