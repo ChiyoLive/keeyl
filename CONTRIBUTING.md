@@ -13,7 +13,13 @@
 | [项目愿景](contributing/vision.md) | 这个软件要解决什么问题，不做什么 |
 | [整体架构](contributing/architecture.md) | 技术栈、进程模型、仓库结构 |
 | [插件系统](contributing/plugin-system.md) | 插件格式、生命周期、`ctx` API、插件之间如何协作 |
-| [信任与审查模型](contributing/trust-model.md) | 为什么不在代码层面做沙箱，安全靠什么保证 |
+| [多端客户端](contributing/clients.md) | Web、桌面、手机三端的结构，前后端职责划分，`ctx.native` / `ctx.fetch` |
+| [前后端通信](contributing/protocol.md) | REST 和 WebSocket 的约定、路径、认证 |
+| [账号、登录与管理后台](contributing/auth.md) | 用户登录、内部管理账号（super user / admin）、TOTP、审计日志 |
+| [数据库约定](contributing/database-conventions.md) | control 库的建表约定、硬删除、`_history` 变更历史、彻底清理 |
+| [信任与审查模型](contributing/trust-model.md) | 组织内部自由、组织之间隔离，安全靠什么保证 |
+| [插件市场](contributing/market.md) | 参考 VS Code 的插件市场 |
+| [基础设施与部署](contributing/infrastructure.md) | 单机 Docker、gVisor、为迁移 Kubernetes 做的准备 |
 | [路线图](contributing/roadmap.md) | 分阶段计划 |
 | [设计决策记录](contributing/decisions/) | 每个重要决定的背景、选项和理由 |
 

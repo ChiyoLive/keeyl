@@ -32,3 +32,9 @@
 | [0004](0004-minimal-core.md) | 核心不感知具体服务，业务领域由插件定义 | 已采纳 |
 | [0005](0005-multi-org-saas.md) | 多组织 SaaS：组织内部自由，组织之间隔离 | 已采纳 |
 | [0006](0006-postgres-tenant-storage.md) | 租户数据存储：PostgreSQL，每个组织一个角色，每个"组织 × 插件"一个 schema | 已采纳 |
+| [0007](0007-web-shell-with-thin-native-wrappers.md) | 多端：Shell 是 Web 应用，桌面端和手机端用薄外壳（暂定 Tauri 2） | 已采纳（Tauri 待验证） |
+| [0008](0008-rest-and-websocket.md) | 前后端通信只用 REST 和 WebSocket | 已采纳 |
+| [0009](0009-manifest-and-market.md) | 插件包参考 Chrome 扩展，插件市场参考 VS Code | 已采纳 |
+| [0010](0010-auth-and-staff-accounts.md) | 用户使用邮箱和密码登录；内部管理账号单独设计，super user 只能在服务器上创建 | 已采纳 |
+| [0011](0011-docker-first-kubernetes-ready.md) | 起步用单机 Docker，按可迁移到 Kubernetes 的方式设计；gVisor 从第一天起启用 | 已采纳 |
+| [0012](0012-row-history-in-control-db.md) | control 库硬删除，修改和删除由通用触发器记录到每张表的 `_history` 表 | 已采纳 |

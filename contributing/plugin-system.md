@@ -6,25 +6,32 @@
 
 ## 插件包格式
 
+参考 **Chrome 扩展**的写法：根目录放一个 `manifest.json`，其他文件放在同级目录下，由 `manifest.json` 引用。决策背景见 [0009](decisions/0009-manifest-and-market.md)。
+
 ```
 acme-slack/
-├─ plugin.json        # 清单
-├─ dist/backend.js    # 后端入口，运行在 Plugin Host 里（可选）
-└─ dist/frontend.js   # 前端入口，运行在浏览器里（可选）
+├─ manifest.json        # 清单
+├─ backend/index.js     # 后端入口，运行在组织的 Plugin Host 里（可选）
+├─ frontend/index.js    # 前端入口，运行在 Shell 里（可选）
+├─ icons/128.png
+└─ README.md            # 在插件市场上展示的说明
 ```
 
-插件可以自由使用 npm 依赖。打包方式（打包成单文件还是带上 `node_modules`）待定。
+- 发布时，整个目录打成一个 zip 包，并附带签名（类似 Chrome 的 `.crx`）。
+- 插件可以自由使用 npm 依赖。是打包成单文件，还是在包里带上 `node_modules`，待定。
 
-## 清单 `plugin.json`
+## 清单 `manifest.json`
 
 ```jsonc
 {
+  "manifestVersion": 1,             // 清单格式本身的版本
   "id": "someone.slack",            // 全局唯一，格式为 发布者.名称
   "version": "0.1.0",
   "engine": "^1.0.0",               // 兼容的核心版本
   "displayName": "Slack",
-  "backend": "dist/backend.js",
-  "frontend": "dist/frontend.js",
+  "icons": { "128": "icons/128.png" },
+  "backend": "backend/index.js",
+  "frontend": "frontend/index.js",
 
   // 依赖的其他插件。核心会保证这些插件先激活
   "dependencies": { "rac.chat-hub": "^1.0.0" },
@@ -106,7 +113,9 @@ export default definePlugin({
 | `ctx.ui.registerView(id, view)` | 注册一个可以放进工作区列里的视图 |
 | `ctx.commands.register(id, fn)` | 注册命令 |
 | `ctx.contributions` | 定义自己的扩展点，读取别人贡献的内容 |
-| `ctx.http.route(method, path, handler)` | 注册 HTTP 路由（OAuth 回调、Webhook 等），路径会自动加上插件前缀 |
+| `ctx.http.route(method, path, handler)` | 注册需要用户登录的接口，供本插件的前端调用，路径自动加上 `/api/orgs/:orgId/plugins/:pluginId` 前缀（见 [前后端通信](protocol.md)） |
+| `ctx.http.hook(method, path, handler)` | 注册不需要用户登录的外部回调（OAuth 回调、Webhook），路径自动加上 `/hooks/:orgId/:pluginId` 前缀 |
+| `ctx.realtime.publish(channel, data, opts)` | 通过 WebSocket 向指定用户推送消息 |
 | `ctx.org` | 当前组织的信息 |
 | `ctx.members` | 通过 Core 的 RPC 读取本组织的成员信息 |
 | `ctx.storage.org` / `ctx.storage.user(id)` | 简单的键值存储，分组织级和个人级（底层是插件 schema 里一张由平台管理的表） |
@@ -175,7 +184,7 @@ import type { ChatHubApi } from "@rac/chat-hub-api";
 export default definePlugin({
   async activate(ctx) {
     const hub = await ctx.plugins.get<ChatHubApi>("rac.chat-hub");
-    ctx.http.route("GET", "/oauth/callback", handleOAuth);
+    ctx.http.hook("GET", "/oauth/callback", handleOAuth);
     ctx.subscriptions.push(
       hub.registerSource({
         id: "slack",
@@ -197,7 +206,7 @@ Shell 是一个多列工作区，每一列显示某个插件注册的视图，�
 视图接口**与 UI 框架无关**，插件可以用 React、Vue 或原生 DOM：
 
 ```ts
-// frontend.js
+// frontend/index.js
 export const views = {
   "chat.column": {
     mount(el: HTMLElement, props: { config: unknown; backend: BackendChannel }) {
@@ -208,11 +217,19 @@ export const views = {
 };
 ```
 
+### 三端运行
+
+前端插件运行在 Web、桌面端（Tauri）和手机端（Tauri）的同一个 Shell 里，写一次就能三端运行。为此，前端部分除了 `backend` 通道外，还可以使用：
+
+- **`ctx.fetch`**：统一的外部网络请求。在 Web 上经平台服务器转发（绕开 CORS），在原生端直接请求。
+- **`ctx.native`**：托盘、系统通知、快捷键、本地文件等原生能力。必须先用 `ctx.native.has(...)` 检测再使用，在 Web 上会优雅降级。
+
+插件的后端部分是可选的，只有前端部分的插件同样成立。怎样划分前端和后端的职责，见 [多端客户端](clients.md)。
+
 ## 待定问题
 
 - 插件打包格式：打包成单文件，还是允许带 `node_modules`？
 - 前端插件的公共依赖（如 React）是否由 Shell 共享，以减小体积？
-- 前后端通道的具体协议（WebSocket 加 JSON-RPC？）。
 - 插件 API 的版本演进策略。
 - 用户身份在插件之间如何传递：例如 chat-hub 调用 slack 插件时，怎样表示"这是在替哪个用户取数据"。
 - `ctx.db` 用哪个 PostgreSQL 客户端库，是否同时提供查询构建器或 ORM 的集成。
