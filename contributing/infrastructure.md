@@ -17,13 +17,13 @@
 ├─ core                   控制面 + 网关（无状态）
 ├─ docker-socket-proxy    只开放 core 需要的 Docker API
 ├─ postgres               control 库 + tenants 库
-├─ minio                  插件包等文件（兼容 S3 的接口）
+├─ rustfs                 插件包等文件（兼容 S3 的接口）
 └─ host-<orgId> × N       每个组织一个 Plugin Host 容器（gVisor），由 core 动态创建和休眠
 ```
 
 - 前五个服务用 Docker Compose 管理。
 - 组织的 Plugin Host 容器由 core 通过 Docker API **动态**创建，不写在 Compose 文件里。
-- 开发环境使用同一份 Compose 文件。
+- 开发环境使用同一份 Compose 文件，再叠加一层开发配置（见下文 [开发环境](#开发环境)）。
 
 ## 为迁移 Kubernetes 做的准备
 
@@ -31,7 +31,7 @@
 |---|---|---|
 | 容器编排抽象成接口 | core 里定义 `HostOrchestrator` 接口，先实现 `DockerOrchestrator` | 新增 `KubernetesOrchestrator`（创建 Pod），其他代码不用改 |
 | core 无状态 | 会话存在 Postgres，日志写到标准输出 | 直接运行多个副本 |
-| 不依赖本地磁盘 | 文件通过 S3 接口存到 MinIO | 换成 S3、R2 等，只改配置 |
+| 不依赖本地磁盘 | 文件通过 S3 接口存到 RustFS | 换成 S3、R2 等，只改配置 |
 | 定时任务不能在进程内运行 | 使用基于 Postgres 的任务队列（例如 pg-boss），不额外引入 Redis | 多副本时不会重复执行 |
 | Plugin Host 只用一个通用镜像 | 启动时从对象存储下载该组织的插件代码，不为每个组织构建镜像 | 原样复用 |
 | 发信抽象成接口 | core 里定义 `Mailer` 接口，邮件通过任务队列异步发送；具体用哪个发信服务待定，开发环境只把邮件内容打印到日志 | 原样复用 |
@@ -60,19 +60,47 @@
 
 ## 开发环境
 
-- gVisor 只能在 Linux 上运行。在 Windows 和 macOS 上开发时，`DockerOrchestrator` 退回到普通的 `runc` 运行时。
-- 另外提供一个 `ProcessOrchestrator`，直接用子进程运行 Plugin Host，方便不装 Docker 时开发插件。
-- 这两种方式**只用于开发**，生产环境必须使用 gVisor。
+本地开发**也统一用 Docker Compose** 管理所有服务，和生产环境的结构保持一致。
+
+### Compose 文件分两层
+
+```
+deploy/compose/
+├─ compose.yaml        基础定义，生产和开发共用
+└─ compose.dev.yaml    开发用的覆盖层
+```
+
+```bash
+docker compose -f compose.yaml -f compose.dev.yaml up
+```
+
+开发层负责：
+
+- 把源码挂载进 core 容器，用监听文件变化的方式热重载；
+- 开放 Postgres、RustFS 的端口，方便在本机用工具连接；
+- 组织的 Plugin Host 容器改用普通的 `runc` 运行时（gVisor 只能在 Linux 上运行）；
+- 发信只把邮件内容打印到日志。
+
+`runc` 只用于开发，**生产环境必须使用 gVisor**。
+
+### Windows 上的注意事项
+
+把仓库放在 Windows 的磁盘上再挂载进容器时，文件变化不会通知到容器里，热重载会失效或者很慢。请把仓库放在 **WSL2 的文件系统**里（例如 `~/repos/run-a-company`）开发；实在不行，只能改用轮询监听。
+
+### `ProcessOrchestrator`（可选，以后再做）
+
+直接用子进程运行 Plugin Host，留给"只写插件、不想装 Docker"的场景（例如以后的 `rac dev` 命令），放在 M3 开发者体验阶段再做。日常开发不使用它。
 
 ## 部署流程
 
 1. GitHub Actions 构建镜像，推送到镜像仓库（例如 GHCR）。
 2. 服务器拉取新镜像，执行 `docker compose up -d`。
-3. 数据库迁移由 core 启动前的一个独立步骤执行。
+3. control 库的迁移由 core 启动前的一个独立步骤执行（见 [数据库迁移](migrations.md)）。
 
 迁移到 Kubernetes 时再编写 Helm Chart。
 
 ## 备份
 
 - Postgres：定期全量备份加上 WAL 归档，存到对象存储（对象存储放在另一台机器或云存储上，不能和数据库在同一台服务器上）。
-- MinIO 中的插件包：可以从 Market 重新获取，但仍建议定期备份。
+- RustFS 中的插件包：可以从 Market 重新获取，但仍建议定期备份。
+- **备份有固定的保留期**（例如 30 天），过期自动删除。组织被彻底清除后，它的数据会随旧备份过期而消失，我们不修改已有的备份（见 [组织的删除与数据导出](org-lifecycle.md#备份)）。

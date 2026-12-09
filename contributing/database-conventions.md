@@ -57,7 +57,7 @@ CREATE TRIGGER history
 - **脱敏**：参数里列出的列（例如 `password_hash`、`totp_secret`），在 `data` 里替换成 `"[redacted]"`，但仍然出现在 `changed_keys` 里，所以"什么时候改过密码"依然能查到。只有新增敏感列时才需要改这个参数。
 - 函数是 `SECURITY DEFINER`，由专门的角色拥有。应用角色对 history 表**没有任何直接权限**，只能通过触发器写入，因此应用代码改不了、也删不掉历史。
 
-建表时由迁移工具的辅助函数一并创建 history 表、挂上触发器。
+建表时在同一个迁移文件里调用 `SELECT rac_enable_history('表名', ARRAY['敏感列']);`，由这个 SQL 函数创建 history 表、建好索引、挂上触发器（见 [数据库迁移](migrations.md)）。
 
 ### 操作者 `changed_by`
 

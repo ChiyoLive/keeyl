@@ -17,6 +17,9 @@
 | [前后端通信](contributing/protocol.md) | REST 和 WebSocket 的约定、路径、认证 |
 | [账号、登录与管理后台](contributing/auth.md) | 用户登录、内部管理账号（super user / admin）、TOTP、审计日志 |
 | [数据库约定](contributing/database-conventions.md) | control 库的建表约定、硬删除、`_history` 变更历史、彻底清理 |
+| [数据库迁移](contributing/migrations.md) | 不用 ORM，Core 和插件共用的迁移工具、插件升级流程 |
+| [组织内的权限](contributing/org-permissions.md) | owner 与共同决策、按功能逐项授权、权限组、插件自定义权限 |
+| [组织的删除与数据导出](contributing/org-lifecycle.md) | 7 天冷静期、30 天数据导出期、彻底清除、数据导出 |
 | [信任与审查模型](contributing/trust-model.md) | 组织内部自由、组织之间隔离，安全靠什么保证 |
 | [插件市场](contributing/market.md) | 参考 VS Code 的插件市场 |
 | [基础设施与部署](contributing/infrastructure.md) | 单机 Docker、gVisor、为迁移 Kubernetes 做的准备 |
@@ -39,3 +42,14 @@
 - 运行时：Node.js
 - 包管理：pnpm workspace（版本见根目录 `package.json` 的 `packageManager` 字段）
 - 语言：TypeScript（全栈）
+- 本地开发统一用 Docker Compose 启动所有服务。在 Windows 上请把仓库放在 WSL2 的文件系统里，否则热重载会失效。详见 [基础设施与部署](contributing/infrastructure.md#开发环境)。
+
+## 许可证与提交签名
+
+- 本项目使用 [Apache License 2.0](LICENSE)。你提交的贡献同样以 Apache-2.0 授权。见 [0014](contributing/decisions/0014-apache-2-and-dco.md)。
+- 我们使用 [DCO](https://developercertificate.org/)（Developer Certificate of Origin），不需要签署 CLA。每个提交都要带上签名行，表示你有权以本项目的许可证提交这些代码：
+
+  ```bash
+  git commit -s -m "..."
+  # 会在提交信息末尾加上：Signed-off-by: 你的名字 <你的邮箱>
+  ```

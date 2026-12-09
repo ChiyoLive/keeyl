@@ -35,6 +35,11 @@
 | [0007](0007-web-shell-with-thin-native-wrappers.md) | 多端：Shell 是 Web 应用，桌面端和手机端用薄外壳（暂定 Tauri 2） | 已采纳（Tauri 待验证） |
 | [0008](0008-rest-and-websocket.md) | 前后端通信只用 REST 和 WebSocket | 已采纳 |
 | [0009](0009-manifest-and-market.md) | 插件包参考 Chrome 扩展，插件市场参考 VS Code | 已采纳 |
-| [0010](0010-auth-and-staff-accounts.md) | 用户使用邮箱和密码登录；内部管理账号单独设计，super user 只能在服务器上创建 | 已采纳 |
-| [0011](0011-docker-first-kubernetes-ready.md) | 起步用单机 Docker，按可迁移到 Kubernetes 的方式设计；gVisor 从第一天起启用 | 已采纳 |
+| [0010](0010-auth-and-staff-accounts.md) | 用户使用邮箱和密码登录并验证邮箱；内部管理账号单独设计，super user 只能在服务器上创建 | 已采纳 |
+| [0011](0011-docker-first-kubernetes-ready.md) | 起步用单机 Docker，按可迁移到 Kubernetes 的方式设计；gVisor 从第一天起启用 | 已采纳，被 0015 部分修订 |
 | [0012](0012-row-history-in-control-db.md) | control 库硬删除，修改和删除由通用触发器记录到每张表的 `_history` 表 | 已采纳 |
+| [0013](0013-capability-based-org-permissions.md) | 组织内按功能逐项授权，多 owner 重大操作走共同决策，职位交给插件 | 已采纳 |
+| [0014](0014-apache-2-and-dco.md) | 使用 Apache-2.0 许可证，贡献使用 DCO 签名 | 已采纳 |
+| [0015](0015-rustfs-object-storage.md) | 自建对象存储用 RustFS，不用 MinIO | 已采纳 |
+| [0016](0016-own-migration-tool-no-orm.md) | 不使用 ORM，平台提供自己的迁移工具，Core 和插件共用 | 已采纳 |
+| [0017](0017-org-deletion-and-export.md) | 删除组织：7 天冷静期 + 30 天数据导出期，提前执行需所有 owner 同意 | 已采纳 |

@@ -10,18 +10,19 @@
 | 后端运行时 | Node.js | 生态兼容性最好，见 [0002](decisions/0002-node-runtime.md) |
 | 仓库管理 | pnpm workspace（monorepo） | 核心、SDK、官方插件放在同一个仓库里一起开发 |
 | 数据库 | PostgreSQL | 控制面和租户数据都用它，见 [0006](decisions/0006-postgres-tenant-storage.md) |
+| 数据库访问 | 手写 SQL + 自己的迁移工具，不用 ORM | 充分使用 PostgreSQL 的功能，Core 和插件共用一套迁移工具，见 [0016](decisions/0016-own-migration-tool-no-orm.md) 和 [数据库迁移](migrations.md) |
 | 客户端 | Web 应用 + Tauri 2 薄外壳（暂定） | 同一份 Shell 和插件代码运行在 Web、桌面、手机三端，见 [0007](decisions/0007-web-shell-with-thin-native-wrappers.md) 和 [多端客户端](clients.md) |
 | 前后端通信 | REST + WebSocket | 最通用，见 [0008](decisions/0008-rest-and-websocket.md) 和 [前后端通信](protocol.md) |
 | 部署 | 起步用单机 Docker Compose，按可迁移到 Kubernetes 的方式设计 | 控制早期成本，见 [0011](decisions/0011-docker-first-kubernetes-ready.md) 和 [基础设施与部署](infrastructure.md) |
 | 组织容器隔离 | gVisor（从第一天起） | 运行互不认识的公司的代码，见 [0011](decisions/0011-docker-first-kubernetes-ready.md) |
-| 文件存储 | S3 接口（起步用 MinIO） | 便于以后换成云存储 |
+| 文件存储 | S3 接口（起步用 RustFS） | 便于以后换成云存储，见 [0015](decisions/0015-rustfs-object-storage.md) |
 
 ## 层级与租户模型
 
 ```
 实例（Instance）      运营这套 SaaS 的一方，由内部管理账号（super user / admin）管理，见 auth.md
  └─ 组织（Org）        一家公司。插件安装、数据、计费的边界
-     ├─ 成员（Member）  用户在该组织中的身份和角色（owner / admin / member）
+     ├─ 成员（Member）  用户在该组织中的身份：owner 或普通成员，能做什么由细粒度权限决定（见 org-permissions.md）
      └─ 小组（Team）    （以后）用于让插件只对部分成员开放
 用户（User）           全局账号，可以加入多个组织
 ```

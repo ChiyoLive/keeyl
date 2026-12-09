@@ -45,6 +45,12 @@ acme-slack/
     "settings": { /* JSON Schema，核心据此自动生成设置页 */ }
   },
 
+  // 插件自己的权限，会出现在组织的权限分配界面里，由插件自己检查。见 org-permissions.md
+  "permissions": [{ "id": "someone.slack.channels.bridge", "title": "桥接 Slack 频道" }],
+
+  // 数据库迁移文件所在目录。见 migrations.md
+  "migrations": "migrations/",
+
   // 仅用于告知用户，不做强制。见 trust-model.md
   "capabilities": { "network": ["slack.com", "*.slack.com"] }
 }
@@ -58,9 +64,9 @@ acme-slack/
 
 | 范围 | 谁安装 | 谁能用 | 运行位置 |
 |---|---|---|---|
-| 组织插件 | 组织管理员（或策略允许的成员） | 全体成员，或指定小组（以后） | 组织的 Plugin Host |
+| 组织插件 | 拥有 `org.plugins.install` 权限的成员 | 全体成员，或指定小组（以后） | 组织的 Plugin Host |
 | 个人插件（纯前端） | 成员自己 | 只有自己 | 该用户的浏览器 |
-| 个人插件（带后端） | 成员自己，需组织策略允许 | 只有自己 | 组织的 Plugin Host |
+| 个人插件（带后端） | 成员自己，需组织策略允许或经拥有 `org.plugins.approve_personal` 权限的人审批 | 只有自己 | 组织的 Plugin Host |
 
 ### 安装范围和账号归属是两回事
 
@@ -87,8 +93,9 @@ acme-slack/
 1. **发现**：读取本组织的插件安装记录；开发模式下也可以链接本地路径。
 2. **校验**：检查清单格式和 `engine` 版本是否兼容；从 Market 安装的插件还要校验签名。
 3. **依赖解析**：按 `dependencies` 做拓扑排序，缺少依赖或版本不兼容时报错。
-4. **激活**：满足 `activationEvents` 时调用插件的 `activate(ctx)`，返回值就是这个插件导出的 API。
-5. **停用**：调用 `deactivate()`，并释放插件注册过的所有资源（路由、事件监听、视图等）。
+4. **迁移**：在该组织的插件 schema 里执行还没执行过的迁移（见 [数据库迁移](migrations.md)）。失败时不激活；如果是升级，则回滚并继续使用旧版本。
+5. **激活**：满足 `activationEvents` 时调用插件的 `activate(ctx)`，返回值就是这个插件导出的 API。
+6. **停用**：调用 `deactivate()`，并释放插件注册过的所有资源（路由、事件监听、视图等）。
 
 ## 后端：`activate(ctx)`
 
@@ -117,7 +124,7 @@ export default definePlugin({
 | `ctx.http.hook(method, path, handler)` | 注册不需要用户登录的外部回调（OAuth 回调、Webhook），路径自动加上 `/hooks/:orgId/:pluginId` 前缀 |
 | `ctx.realtime.publish(channel, data, opts)` | 通过 WebSocket 向指定用户推送消息 |
 | `ctx.org` | 当前组织的信息 |
-| `ctx.members` | 通过 Core 的 RPC 读取本组织的成员信息 |
+| `ctx.members` | 通过 Core 的 RPC 读取本组织的成员信息；`ctx.members.can(userId, permission)` 查询权限（见 [组织内的权限](org-permissions.md)） |
 | `ctx.storage.org` / `ctx.storage.user(id)` | 简单的键值存储，分组织级和个人级（底层是插件 schema 里一张由平台管理的表） |
 | `ctx.db` | 直接连接本插件的 PostgreSQL schema，可以自由建表、写 SQL（见下文） |
 | `ctx.secrets.org` / `ctx.secrets.user(id)` | 加密存储 token 等敏感数据，分组织级和个人级 |
@@ -137,20 +144,22 @@ export default definePlugin({
 - **`ctx.storage`**：键值存储，适合设置、同步游标这类小数据，不需要写 SQL。
 - **`ctx.db`**：拿到一个 `search_path` 已经指向本插件 schema 的连接，可以直接写 SQL：
 
+```sql
+-- migrations/0001_init.sql
+CREATE TABLE messages (
+  id text PRIMARY KEY,
+  channel_id text NOT NULL,
+  user_id text,          -- 需要区分用户的数据，由插件自己加列
+  body text,
+  created_at timestamptz NOT NULL
+);
+```
+
 ```ts
-await ctx.db.query(`
-  CREATE TABLE IF NOT EXISTS messages (
-    id text PRIMARY KEY,
-    channel_id text NOT NULL,
-    user_id text,          -- 需要区分用户的数据，由插件自己加列
-    body text,
-    created_at timestamptz NOT NULL
-  )
-`);
 await ctx.db.query("INSERT INTO messages VALUES ($1, $2, $3, $4, $5)", [/* ... */]);
 ```
 
-- **迁移**：每个插件自己管理表结构的迁移。平台会提供一个可选的迁移工具，迁移记录保存在插件自己的 schema 里，插件之间互不影响。
+- **迁移**：表结构由迁移文件管理。插件在 `manifest.json` 中声明 `"migrations": "migrations/"`，Plugin Host 在激活和升级时自动执行，失败则回滚并继续使用旧版本。迁移记录保存在插件自己的 schema 里，插件之间互不影响。详见 [数据库迁移](migrations.md)。
 - **读取其他插件的数据**：同一组织的插件共用组织的数据库角色，可以直接查询其他插件的表。schema 名通过 `ctx.db.schemaOf("rac.chat-hub")` 获取，不要硬编码。不过更推荐通过对方导出的 API 来访问，表结构不属于插件的公开接口，随时可能变化。
 - **卸载**：插件卸载时，组织可以选择保留或删除它的 schema。
 - **配额**：平台会统计每个 schema 的磁盘用量，超出组织配额时限制写入。
@@ -232,5 +241,5 @@ export const views = {
 - 前端插件的公共依赖（如 React）是否由 Shell 共享，以减小体积？
 - 插件 API 的版本演进策略。
 - 用户身份在插件之间如何传递：例如 chat-hub 调用 slack 插件时，怎样表示"这是在替哪个用户取数据"。
-- `ctx.db` 用哪个 PostgreSQL 客户端库，是否同时提供查询构建器或 ORM 的集成。
+- `ctx.db` 用哪个 PostgreSQL 客户端库，SQL 查询的类型安全怎么保证（平台不使用 ORM，见 [0016](decisions/0016-own-migration-tool-no-orm.md)）。
 - `ctx.secrets` 的数据存放在哪里、用什么加密。

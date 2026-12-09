@@ -13,7 +13,7 @@
 | 谁在用 | 使用产品的人，属于各个组织 | 我们自己的运营人员 |
 | 能登录哪里 | 产品（Shell） | 只能登录管理后台 |
 | 存放位置 | `control` 库的 `users` 等表 | `control` 库里单独的 `staff_accounts` 表 |
-| 分级 | 在各组织内有角色（owner / admin / member） | super user、admin |
+| 分级 | 在各组织内是 owner 或普通成员，按功能逐项授权（见 [组织内的权限](org-permissions.md)） | super user、admin |
 
 - 内部账号存在**单独的表**里，而不是在用户表里加一个角色字段，避免权限判断写错导致普通用户获得管理权限。
 - 两套账号的会话也完全分开：管理后台使用单独的子域名（例如 `admin.<域名>`），Cookie 不与产品共享。

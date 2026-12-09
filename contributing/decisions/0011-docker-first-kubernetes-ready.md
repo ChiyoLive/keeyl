@@ -1,6 +1,6 @@
 # 0011. 起步用单机 Docker，按可迁移到 Kubernetes 的方式设计；gVisor 从第一天起启用
 
-- 状态：已采纳
+- 状态：已采纳，被 0015 部分修订（对象存储改用 RustFS）
 - 日期：2026-12-08
 
 ## 背景
@@ -19,7 +19,7 @@
 
 - 所有服务用 Docker Compose 部署在同一台服务器上；组织的 Plugin Host 容器由 core 通过 Docker API 动态创建。
 - 容器编排抽象为 `HostOrchestrator` 接口，先实现 Docker 版本，以后增加 Kubernetes 版本。
-- core 保持无状态；文件存储使用 S3 接口（起步用 MinIO）；定时任务使用基于 Postgres 的任务队列；配置全部来自环境变量。
+- core 保持无状态；文件存储使用 S3 接口（起步用 MinIO，后由 [0015](0015-rustfs-object-storage.md) 改为 RustFS）；定时任务使用基于 Postgres 的任务队列；配置全部来自环境变量。
 - **组织容器从第一天起就使用 gVisor 运行时**。原因是平台从一开始就接入互不认识的公司（[0005](0005-multi-org-saas.md)）。另外，gVisor 在 Docker 和 Kubernetes 上的启用方式一致，迁移时不需要改动。
 - core 通过 socket 代理访问 Docker API，不直接挂载 Docker socket。
 
