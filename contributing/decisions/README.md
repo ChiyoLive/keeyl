@@ -46,3 +46,4 @@
 | [0018](0018-toolchain-and-libraries.md) | 工具链与基础库选型 | 已采纳 |
 | [0019](0019-postgres-19-no-redis.md) | 使用 PostgreSQL 19，服务器用 Ubuntu 26.04 LTS，不引入 Redis | 已采纳 |
 | [0020](0020-product-name-keeyl.md) | 产品名定为 Keeyl（中文名：行舟） | 已采纳 |
+| [0021](0021-git-branching-and-release.md) | 在 main 上开发，squash 合并，tag 发布，release 分支做补丁 | 已采纳 |

@@ -24,6 +24,7 @@
 | [插件市场](contributing/market.md) | 参考 VS Code 的插件市场 |
 | [基础设施与部署](contributing/infrastructure.md) | 单机 Docker、gVisor、为迁移 Kubernetes 做的准备 |
 | [路线图](contributing/roadmap.md) | 分阶段计划 |
+| [分支、合并与发布流程](contributing/git-workflow.md) | 在 main 上开发、squash 合并、tag 发布、release 分支、仓库保护设置 |
 | [设计决策记录](contributing/decisions/) | 每个重要决定的背景、选项和理由 |
 
 ## 文档约定
@@ -101,6 +102,17 @@ Dockerfile           core 的开发镜像（dev）和生产镜像（core）
 ```
 
 其他包（Plugin Host、Shell、插件 API 等）会随着路线图逐步加入，规划见 [整体架构](contributing/architecture.md#仓库结构计划)。
+
+## 分支与合并规则
+
+完整流程见 [分支、合并与发布流程](contributing/git-workflow.md)，要点如下：
+
+- **从 `main` 拉出分支，向 `main` 发 PR**。PR 合并前必须通过 CI（搭好之后）。
+- 仓库**只允许 squash and merge**，一个 PR 就是 `main` 上的一个提交，所以请把 PR 标题写成提交信息的样子。
+- `main` 要求线性历史，任何人（包括管理员）都不能直接推送。
+- 版本用 tag 标记：更新版本号的 PR 合并后，在 `main` 上打 `vX.Y.Z` tag，从 tag 发布。`v*` tag 只有管理员能创建，创建后不能删除或修改。
+- 已发布版本的补丁和安全修复，在从 tag 拉出的 `release/X.Y` 分支上进行，同样的修复也要合进 `main`。
+- `dev` 是维护者自己的工作分支，不要向它发 PR。
 
 ## 不要提交任何密钥
 
