@@ -43,3 +43,5 @@
 | [0015](0015-rustfs-object-storage.md) | 自建对象存储用 RustFS，不用 MinIO | 已采纳 |
 | [0016](0016-own-migration-tool-no-orm.md) | 不使用 ORM，平台提供自己的迁移工具，Core 和插件共用 | 已采纳 |
 | [0017](0017-org-deletion-and-export.md) | 删除组织：7 天冷静期 + 30 天数据导出期，提前执行需所有 owner 同意 | 已采纳 |
+| [0018](0018-toolchain-and-libraries.md) | 工具链与基础库选型 | 已采纳 |
+| [0019](0019-postgres-19-no-redis.md) | 使用 PostgreSQL 19，服务器用 Ubuntu 26.04 LTS，不引入 Redis | 已采纳 |

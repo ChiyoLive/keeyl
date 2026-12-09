@@ -1,15 +1,24 @@
 {
   "name": "run-a-company",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
+  "private": true,
+  "description": "An open, plugin-based platform for running a company",
   "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "vitest run",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "dev": "docker compose --env-file deploy/compose/dev.env -f deploy/compose/compose.yaml -f deploy/compose/compose.dev.yaml up --build",
+    "dev:down": "docker compose --env-file deploy/compose/dev.env -f deploy/compose/compose.yaml -f deploy/compose/compose.dev.yaml down"
+  },
   "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^26.0.0",
+      "onFail": "download"
+    },
     "packageManager": {
       "name": "pnpm",
       "version": "12.25.1",
@@ -17,5 +26,10 @@
     }
   },
   "packageManager": "pnpm@12.25.1",
-  "type": "module"
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
 }

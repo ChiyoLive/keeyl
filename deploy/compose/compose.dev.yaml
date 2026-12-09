@@ -1,0 +1,48 @@
+# Development overrides. Use via the root script:  pnpm dev
+# (= docker compose --env-file dev.env -f compose.yaml -f compose.dev.yaml up --build)
+#
+# - core runs from the bind-mounted source with `node --watch`
+# - postgres and rustfs ports are published for local tools
+# - caddy and the separate migrate step are disabled (core runs migrations on start)
+# - Plugin Host containers will use runc here; production must use gVisor
+
+services:
+  postgres:
+    ports:
+      - "5432:5432"
+
+  rustfs:
+    ports:
+      - "9000:9000" # S3 API
+      - "9001:9001" # web console
+
+  migrate:
+    profiles: ["prod-only"]
+
+  caddy:
+    profiles: ["prod-only"]
+
+  core:
+    build:
+      target: dev
+    environment:
+      NODE_ENV: development
+      LOG_LEVEL: debug
+    ports:
+      - "3000:3000"
+    volumes:
+      - ../..:/app
+      # Container-only dependency trees; add one line per workspace package.
+      - node_modules_root:/app/node_modules
+      - node_modules_core:/app/packages/core/node_modules
+      - node_modules_migrate:/app/packages/migrate/node_modules
+      - pnpm_store:/pnpm-store
+    depends_on: !override
+      postgres:
+        condition: service_healthy
+
+volumes:
+  node_modules_root:
+  node_modules_core:
+  node_modules_migrate:
+  pnpm_store:

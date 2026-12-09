@@ -12,11 +12,11 @@
 ## 单机阶段的结构
 
 ```
-一台服务器（Docker）
+一台服务器（Ubuntu 26.04 LTS + Docker）
 ├─ caddy                  反向代理，自动申请 HTTPS 证书
 ├─ core                   控制面 + 网关（无状态）
 ├─ docker-socket-proxy    只开放 core 需要的 Docker API
-├─ postgres               control 库 + tenants 库
+├─ postgres               control 库 + tenants 库（postgres:19 镜像；pg-boss 的任务队列也在这里）
 ├─ rustfs                 插件包等文件（兼容 S3 的接口）
 └─ host-<orgId> × N       每个组织一个 Plugin Host 容器（gVisor），由 core 动态创建和休眠
 ```

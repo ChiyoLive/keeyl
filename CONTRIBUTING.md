@@ -37,12 +37,70 @@
 
 ## 开发环境
 
-> 待补充：monorepo 骨架搭好后在这里写安装、启动、测试的步骤。
+### 需要安装的东西
 
-- 运行时：Node.js
-- 包管理：pnpm workspace（版本见根目录 `package.json` 的 `packageManager` 字段）
-- 语言：TypeScript（全栈）
-- 本地开发统一用 Docker Compose 启动所有服务。在 Windows 上请把仓库放在 WSL2 的文件系统里，否则热重载会失效。详见 [基础设施与部署](contributing/infrastructure.md#开发环境)。
+- [pnpm](https://pnpm.io/installation)（版本见根目录 `package.json`）。**不需要单独安装 Node.js**：pnpm 会按 `devEngines.runtime` 自动下载 Node 26。
+- Docker（Windows / macOS 上用 Docker Desktop）。
+- 在 Windows 上，请把仓库放在 **WSL2 的文件系统**里，否则容器里的热重载会失效（见 [基础设施与部署](contributing/infrastructure.md#开发环境)）。
+
+### 启动
+
+```bash
+pnpm install   # 安装本机的工具链（类型检查、lint、测试用）
+pnpm dev       # 用 Docker Compose 启动 postgres、rustfs、core
+```
+
+启动后：
+
+| 地址 | 内容 |
+|---|---|
+| http://localhost:3000/healthz | core 的存活检查 |
+| http://localhost:3000/readyz | core 的就绪检查（会检查数据库） |
+| `postgres://rac:rac-dev@localhost:5432/control` | control 库（还有一个 `tenants` 库） |
+| http://localhost:9001 | RustFS 控制台（账号密码见 `deploy/compose/dev.env`） |
+
+- core 在容器里运行源码，修改代码后自动重启；每次启动前会先执行 control 库的迁移。
+- `pnpm dev:down` 停止所有服务。要清空数据库，执行 `pnpm dev:down -v`。
+- 容器里的依赖装在 Docker 卷里，和本机的 `node_modules` 分开。新增 workspace 包时，要在 `deploy/compose/compose.dev.yaml` 里给它的 `node_modules` 加一个卷。
+
+### 常用命令
+
+```bash
+pnpm lint        # Biome 检查
+pnpm format      # Biome 自动修复和格式化
+pnpm typecheck   # 所有包的类型检查
+pnpm test        # 所有测试
+pnpm build       # 构建所有包
+```
+
+需要数据库的测试（迁移工具、`_history`），只在设置了 `TEST_DATABASE_URL` 时运行，否则跳过。先 `pnpm dev`，再：
+
+```bash
+# bash
+TEST_DATABASE_URL=postgres://rac:rac-dev@localhost:5432/control pnpm test
+```
+
+```powershell
+# PowerShell
+$env:TEST_DATABASE_URL = "postgres://rac:rac-dev@localhost:5432/control"; pnpm test
+```
+
+测试会在临时 schema 里运行，结束后删除，不影响开发数据。
+
+### 仓库结构
+
+```
+packages/
+  core/       控制面 + 网关（Hono）。migrations/ 里是 control 库的迁移
+  migrate/    迁移工具，Core 和插件共用（见 contributing/migrations.md）
+deploy/compose/
+  compose.yaml       生产和开发共用的服务定义
+  compose.dev.yaml   开发用的覆盖层
+  dev.env            开发用的密码等，不能用于生产
+Dockerfile           core 的开发镜像（dev）和生产镜像（core）
+```
+
+其他包（Plugin Host、Shell、插件 API 等）会随着路线图逐步加入，规划见 [整体架构](contributing/architecture.md#仓库结构计划)。
 
 ## 许可证与提交签名
 

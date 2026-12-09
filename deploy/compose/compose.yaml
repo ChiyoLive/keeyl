@@ -1,0 +1,77 @@
+# Base stack, shared by production and development.
+# Production: docker compose -f compose.yaml up -d   (with a .env next to this file)
+# Development: see compose.dev.yaml and CONTRIBUTING.md.
+name: rac
+
+services:
+  postgres:
+    image: postgres:19
+    environment:
+      POSTGRES_USER: rac
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: control
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rac -d control"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  rustfs:
+    image: rustfs/rustfs:latest
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY}
+    volumes:
+      - s3data:/data
+    restart: unless-stopped
+
+  # Runs control database migrations as a separate step before core starts.
+  migrate:
+    build:
+      context: ../..
+      target: core
+    command: ["node", "dist/migrate.js"]
+    environment:
+      DATABASE_URL: postgres://rac:${POSTGRES_PASSWORD}@postgres:5432/control
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  core:
+    build:
+      context: ../..
+      target: core
+    environment:
+      PORT: "3000"
+      DATABASE_URL: postgres://rac:${POSTGRES_PASSWORD}@postgres:5432/control
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - core
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  s3data:
+  caddy_data:
